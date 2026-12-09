@@ -49,6 +49,25 @@ def plot_swing_autocorrelation(autocorr_df, outfile=FIGURES_DIR / 'swing_autocor
     _save(g.figure, outfile)
 
 
+def plot_swing_correlation_by_year(summary, outfile=FIGURES_DIR / 'swing_correlation_by_year.png'):
+    styles = {True: ('#e76f51', 'Incumbent president ran'),
+              False: ('#2a9d8f', 'No incumbent president running')}
+    fig, ax = plt.subplots(figsize=(10, 6))
+    for incumbent, g in summary.groupby('Incumbent Running'):
+        color, label = styles[incumbent]
+        ax.errorbar(g['Year'], g['r'],
+                    yerr=[g['r'] - g['CI Low'], g['CI High'] - g['r']],
+                    fmt='o', color=color, capsize=4, markersize=7, label=label)
+    ax.axhline(0, color='black', linestyle='--', linewidth=1, alpha=0.7)
+    ax.set_xticks(summary['Year'])
+    ax.set_xlabel('Election year (swing = change in Adjusted Margin since the previous election)')
+    ax.set_ylabel("Correlation (r) between a state's swing and its prior swing")
+    ax.set_title('Do state swings carry over from one election to the next?', fontsize=14, weight='bold')
+    ax.legend(loc='best')
+    fig.tight_layout()
+    _save(fig, outfile)
+
+
 def plot_state_margins(df, outfile=None):
     # Currently set up for only Wisconsin - have to modify if I want to generalize to other states
     wi = df[df['State'] == 'Wisconsin']
