@@ -51,7 +51,7 @@ def plot_swing_autocorrelation(autocorr_df, outfile=FIGURES_DIR / 'swing_autocor
 
 def plot_swing_correlation_by_year(summary, outfile=FIGURES_DIR / 'swing_correlation_by_year.png'):
     styles = {True: ('#e76f51', 'Incumbent president ran'),
-              False: ('#2a9d8f', 'No incumbent president running')}
+              False: ('#2a9d8f', 'No incumbent president ran')}
     fig, ax = plt.subplots(figsize=(10, 6))
     for incumbent, g in summary.groupby('Incumbent Running'):
         color, label = styles[incumbent]
@@ -60,9 +60,9 @@ def plot_swing_correlation_by_year(summary, outfile=FIGURES_DIR / 'swing_correla
                     fmt='o', color=color, capsize=4, markersize=7, label=label)
     ax.axhline(0, color='black', linestyle='--', linewidth=1, alpha=0.7)
     ax.set_xticks(summary['Year'])
-    ax.set_xlabel('Election year (swing = change in Adjusted Margin since the previous election)')
-    ax.set_ylabel("Correlation (r) between a state's swing and its prior swing")
-    ax.set_title('Do state swings carry over from one election to the next?', fontsize=14, weight='bold')
+    ax.set_xlabel('Election year')
+    ax.set_ylabel("Swing correlation (r)")
+    ax.set_title('Swing Correlation by Year, 1988-2024', fontsize=14, weight='bold')
     ax.legend(loc='best')
     fig.tight_layout()
     _save(fig, outfile)
@@ -104,7 +104,7 @@ def plot_state_margins(df, outfile=None):
 
     g.set_xticks(sorted(wi['Year'].unique()))
     g.tick_params(axis='x', rotation=45)
-    g.set_title("Wisconsin: Raw vs. Adjusted Democratic Two-Party Margin, 1980-2024")
+    g.set_title("Wisconsin: Raw vs. Adjusted Democratic Two-Party Margin, 1980-2024", fontsize=14, weight='bold')
     plt.tight_layout()
     _save(fig, outfile or FIGURES_DIR / 'wisconsin_raw_vs_adjusted.png')
 
@@ -131,7 +131,7 @@ def plot_adj_margin_heatmap(df, outfile=None):
         linewidths=0.5     # Adds gridlines between cells
     )
 
-    g.set_title("State-by-State Democratic Adjusted Margin, 1980-2024")
+    g.set_title("State-by-State Democratic Adjusted Margin, 1980-2024", fontsize=14, weight='bold')
     g.set_xlabel("Election Year")
     g.set_ylabel("State")
     plt.tight_layout()
