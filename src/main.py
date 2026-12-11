@@ -9,11 +9,11 @@ RESULTS_DIR = Path(__file__).resolve().parent.parent / 'results'
 
 if __name__ == '__main__':
     df = load_data()
-    # plot_swing_autocorrelation(autocorrelation_data(df, exclude_years=[1988]))
+    plot_swing_autocorrelation(autocorrelation_data(df, exclude_years=[1988]))
     plot_state_margins(df)
     plot_adj_margin_heatmap(state_results(df))
     plot_swing_correlation_by_year(swing_correlation_by_year(df))
-    plot_swing_correlation_by_year(swing_correlation_by_year(df, method='spearman'), outfile=Path(__file__).resolve().parent.parent / 'figures' / 'swing_correlation_by_year_Spearman.png')
+    plot_swing_correlation_by_year(swing_correlation_by_year(df, method='spearman'))
 
     RESULTS_DIR.mkdir(exist_ok=True)
     stats_summary = {
@@ -26,3 +26,4 @@ if __name__ == '__main__':
 
     swing_correlation_by_year(df).to_csv(RESULTS_DIR / 'swing_correlation_by_year.csv', index=False)
     swing_correlation_by_year(df, method='spearman').to_csv(RESULTS_DIR / 'swing_correlation_by_year_spearman.csv', index=False)
+    swing_correlation_by_year(df, weighted=True).to_csv(RESULTS_DIR / 'swing_correlation_by_year_weighted.csv', index=False)

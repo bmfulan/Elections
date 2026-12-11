@@ -2,6 +2,7 @@
 import pandas as pd
 import numpy as np
 from scipy import stats
+from math import pow
 
 
 def state_results(df):
@@ -39,19 +40,25 @@ INCUMBENT_RUNNING = {
 }
 
 
-def swing_correlation_by_year(df, method='pearson', confidence=0.95):
+def swing_correlation_by_year(df, method='pearson', confidence=0.95, weighted=False):
     data = autocorrelation_data(df)
+    data['Total Votes'] = data['R Votes'] + data['D Votes']
     crit = stats.norm.ppf(0.5 + confidence / 2)
     rows = []
     for year, g in data.groupby('Year'):
         n = len(g)
-        r = g['Previous Swing'].corr(g['D Adj Margin Swing'], method=method)
+        if weighted:
+            cov_mat = np.cov(g['Previous Swing'], g['D Adj Margin Swing'], aweights=g['Total Votes'], rowvar=False)
+            r = cov_mat[0,1]*pow(cov_mat[0,0],-0.5)*pow(cov_mat[1,1],-0.5)
+        else:
+            r = g['Previous Swing'].corr(g['D Adj Margin Swing'], method=method)
         se = np.sqrt((1.06 if method == 'spearman' else 1.0) / (n - 3))
         z = np.arctanh(r)
         rows.append({'Year': year, 'n': n, 'r': r,
                      'CI Low': np.tanh(z - crit * se), 'CI High': np.tanh(z + crit * se)})
     out = pd.DataFrame(rows)
     out['Incumbent Running'] = out['Year'].map(INCUMBENT_RUNNING)
+    out['Method'] = method
     return out
 
 
