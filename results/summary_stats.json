@@ -1,0 +1,17 @@
+{
+  "overall r": -0.003289001369530987,
+  "permutation test (pearson)": {
+    "method": "pearson",
+    "mean r (incumbent)": -0.2314145214103429,
+    "mean r (no incumbent)": 0.23911697766872925,
+    "difference (incumbent - no incumbent)": -0.47053149907907216,
+    "p-value": 0.007936507936507936
+  },
+  "permutation test (spearman)": {
+    "method": "spearman",
+    "mean r (incumbent)": -0.25844343891402716,
+    "mean r (no incumbent)": 0.28602714932126694,
+    "difference (incumbent - no incumbent)": -0.544470588235294,
+    "p-value": 0.007936507936507936
+  }
+}

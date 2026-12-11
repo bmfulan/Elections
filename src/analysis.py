@@ -26,7 +26,7 @@ def autocorrelation_data(df, exclude_years=()):
 def overall_autocorrelation(df, exclude_years=()):
     autocorr_df = autocorrelation_data(df, exclude_years)
     correlation = autocorr_df['Previous Swing'].corr(autocorr_df['D Adj Margin Swing'])
-    print(f"r = {correlation:.3f}")
+    return correlation
 
 
 def swing_summary_by_state(df):
@@ -55,26 +55,29 @@ def swing_correlation_by_year(df, method='pearson', confidence=0.95):
     return out
 
 
-def correlation_permutation_test(df):
-    def stat_func(x, y, axis):
+def correlation_permutation_test(df, method='pearson', alternative='two-sided'):
+    """Test whether swing correlations differ between incumbent and non-incumbent elections.
+
+    With 5 elections per group there are only 252 possible splits, so SciPy
+    enumerates all of them and the p-value is exact.
+    """
+    by_year = swing_correlation_by_year(df, method=method)
+    incumbent = by_year.loc[by_year['Incumbent Running'], 'r']
+    no_incumbent = by_year.loc[~by_year['Incumbent Running'], 'r']
+
+    def mean_difference(x, y, axis=-1):
         return np.mean(x, axis=axis) - np.mean(y, axis=axis)
 
-    data = autocorrelation_data(df)
-    incumbment = []
-    no_incumbment = []
-
-    for year, g in data.groupby('Year'):
-        r = g['Previous Swing'].corr(g['D Adj Margin Swing'])
-        if INCUMBENT_RUNNING[year]:
-            incumbment.append(r)
-        else:
-            no_incumbment.append(r)
-
     res = stats.permutation_test(
-        (incumbment, no_incumbment),
-        statistic=stat_func,
-        permutation_type="independent",
-        alternative="two-sided",
+        (incumbent.to_numpy(), no_incumbent.to_numpy()),
+        statistic=mean_difference,
+        permutation_type='independent',
+        alternative=alternative,
     )
-
-    return (res.statistic,res.pvalue)
+    return {
+        'method': method,
+        'mean r (incumbent)': incumbent.mean(),
+        'mean r (no incumbent)': no_incumbent.mean(),
+        'difference (incumbent - no incumbent)': res.statistic,
+        'p-value': res.pvalue,
+    }

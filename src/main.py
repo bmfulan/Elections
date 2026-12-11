@@ -1,8 +1,11 @@
 # src/main.py
+import json
 from data import load_data
 from analysis import autocorrelation_data, state_results, swing_correlation_by_year, overall_autocorrelation, correlation_permutation_test
 from plots import plot_swing_autocorrelation, plot_state_margins, plot_adj_margin_heatmap, plot_swing_correlation_by_year
-# from pathlib import Path
+from pathlib import Path
+
+RESULTS_DIR = Path(__file__).resolve().parent.parent / 'results'
 
 if __name__ == '__main__':
     df = load_data()
@@ -10,8 +13,16 @@ if __name__ == '__main__':
     plot_state_margins(df)
     plot_adj_margin_heatmap(state_results(df))
     plot_swing_correlation_by_year(swing_correlation_by_year(df))
-    # plot_swing_correlation_by_year(swing_correlation_by_year(df, method='spearman'), outfile=Path(__file__).resolve().parent.parent / 'figures' / 'swing_correlation_by_year_Spearman.png')
-    # overall_autocorrelation(df)
-    # mean_diff, pval = correlation_permutation_test(df)
-    # print(f"Mean Difference: {mean_diff:.4f}")
-    # print(f"p-value: {pval:.4f}")
+    plot_swing_correlation_by_year(swing_correlation_by_year(df, method='spearman'), outfile=Path(__file__).resolve().parent.parent / 'figures' / 'swing_correlation_by_year_Spearman.png')
+
+    RESULTS_DIR.mkdir(exist_ok=True)
+    stats_summary = {
+        'overall r': overall_autocorrelation(df),
+        'permutation test (pearson)': correlation_permutation_test(df),
+        'permutation test (spearman)': correlation_permutation_test(df, method='spearman'),
+    }
+    with open(RESULTS_DIR / 'summary_stats.json', 'w') as f:
+        json.dump(stats_summary, f, indent=2, default=float)
+
+    swing_correlation_by_year(df).to_csv(RESULTS_DIR / 'swing_correlation_by_year.csv', index=False)
+    swing_correlation_by_year(df, method='spearman').to_csv(RESULTS_DIR / 'swing_correlation_by_year_spearman.csv', index=False)
