@@ -13,5 +13,12 @@
     "mean r (no incumbent)": 0.28602714932126694,
     "difference (incumbent - no incumbent)": -0.544470588235294,
     "p-value": 0.007936507936507936
+  },
+  "permutation test (pearson, vote-weighted)": {
+    "method": "pearson",
+    "mean r (incumbent)": -0.21671528081901648,
+    "mean r (no incumbent)": 0.3016475125335697,
+    "difference (incumbent - no incumbent)": -0.5183627933525862,
+    "p-value": 0.007936507936507936
   }
 }

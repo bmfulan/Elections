@@ -14,12 +14,14 @@ if __name__ == '__main__':
     plot_adj_margin_heatmap(state_results(df))
     plot_swing_correlation_by_year(swing_correlation_by_year(df))
     plot_swing_correlation_by_year(swing_correlation_by_year(df, method='spearman'))
+    plot_swing_correlation_by_year(swing_correlation_by_year(df, weighted=True))
 
     RESULTS_DIR.mkdir(exist_ok=True)
     stats_summary = {
         'overall r': overall_autocorrelation(df),
         'permutation test (pearson)': correlation_permutation_test(df),
         'permutation test (spearman)': correlation_permutation_test(df, method='spearman'),
+        'permutation test (pearson, vote-weighted)': correlation_permutation_test(df, weighted=True),
     }
     with open(RESULTS_DIR / 'summary_stats.json', 'w') as f:
         json.dump(stats_summary, f, indent=2, default=float)

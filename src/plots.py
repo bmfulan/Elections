@@ -51,8 +51,9 @@ def plot_swing_autocorrelation(autocorr_df, outfile=FIGURES_DIR / 'swing_autocor
 
 def plot_swing_correlation_by_year(summary, outfile=None):
     method = summary['Method'].iloc[0]
+    weighted = summary['Weighted'].iloc[0]
     if outfile is None:
-        suffix = '' if method == 'pearson' else f'_{method}'
+        suffix = '_weighted' if weighted else '' if method == 'pearson' else f'_{method}'
         outfile = FIGURES_DIR / f'swing_correlation_by_year{suffix}.png'
     styles = {True: ('#e76f51', 'Incumbent president ran'),
               False: ('#2a9d8f', 'No incumbent president ran')}
@@ -66,7 +67,7 @@ def plot_swing_correlation_by_year(summary, outfile=None):
     ax.set_xticks(summary['Year'])
     ax.set_xlabel('Election year')
     ax.set_ylabel(f"Swing correlation ({'Pearson r' if method == 'pearson' else 'Spearman ρ'})")
-    ax.set_title(f'Swing Correlation by Year, 1988-2024 ({method.title()})', fontsize=14, weight='bold')
+    ax.set_title(f'Swing Correlation by Year, 1988-2024 ({method.title()})'+(' (vote-weighted)' if weighted else ''), fontsize=14, weight='bold')
     ax.legend(loc='best')
     fig.tight_layout()
     _save(fig, outfile)
