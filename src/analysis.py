@@ -90,3 +90,41 @@ def correlation_permutation_test(df, method='pearson', alternative='two-sided', 
         'difference (incumbent - no incumbent)': res.statistic,
         'p-value': res.pvalue,
     }
+
+
+def margin_persistence_by_year(df, method='pearson', exclude_states=('District of Columbia',),
+                               confidence=0.95):
+    """Correlate each election's state Adjusted Margins with the previous election's.
+
+    'Year' is the later election of each pair (e.g. 2024 = 2020 vs 2024).
+    DC is excluded by default: at roughly +80 every year it is an extreme point
+    that inflates Pearson r on its own.
+    """
+    wide = (state_results(df)
+            .loc[lambda d: ~d['State'].isin(exclude_states)]
+            .pivot(index='State', columns='Year', values='D Adj Margin'))
+    years = list(wide.columns)
+    crit = stats.norm.ppf(0.5 + confidence / 2)
+    rows = []
+    for prev_year, year in zip(years, years[1:]):
+        pair = wide[[prev_year, year]].dropna()
+        n = len(pair)
+        r = pair[prev_year].corr(pair[year], method=method)
+        se = np.sqrt((1.06 if method == 'spearman' else 1.0) / (n - 3))
+        z = np.arctanh(r)
+        rows.append({'Year': year, 'Previous Year': prev_year, 'n': n, 'r': r,
+                     'CI Low': np.tanh(z - crit * se), 'CI High': np.tanh(z + crit * se)})
+    out = pd.DataFrame(rows)
+    out['Method'] = method
+    return out
+
+
+def margin_spread_by_year(df, exclude_states=('District of Columbia',)):
+    """Summary of how far states sit from the national result each year."""
+    data = state_results(df).loc[lambda d: ~d['State'].isin(exclude_states)]
+    g = data.groupby('Year')['D Adj Margin']
+    return pd.DataFrame({
+        'Std Dev': g.std(),
+        'IQR': g.quantile(0.75) - g.quantile(0.25),
+        'Median': g.median(),
+    }).reset_index()

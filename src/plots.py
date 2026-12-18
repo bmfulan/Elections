@@ -141,3 +141,37 @@ def plot_adj_margin_heatmap(df, outfile=None):
     g.set_ylabel("State")
     plt.tight_layout()
     _save(fig, outfile or FIGURES_DIR / 'adj_margin_heatmap.png')
+
+
+def plot_margin_persistence_by_year(summary, outfile=None):
+    method = summary['Method'].iloc[0]
+    if outfile is None:
+        suffix = '' if method == 'pearson' else f'_{method}'
+        outfile = FIGURES_DIR / f'margin_persistence_by_year{suffix}.png'
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.plot(summary['Year'], summary['r'], marker='o', color='#264653', linewidth=2)
+    ax.fill_between(summary['Year'], summary['CI Low'], summary['CI High'],
+                    color='#264653', alpha=0.15, linewidth=0, label='95% confidence interval')
+    ax.set_xticks(summary['Year'])
+    ax.set_xlabel('Election year (correlated with the previous election)')
+    ax.set_ylabel(f"Correlation of state Adjusted Margins ({'Pearson r' if method == 'pearson' else 'Spearman ρ'})")
+    ax.set_title('How closely each election repeats the last, 1984-2024', fontsize=14, weight='bold')
+    ax.legend(loc='lower right')
+    fig.tight_layout()
+    _save(fig, outfile)
+
+
+def plot_margin_spread_by_year(df, exclude_states=('District of Columbia',), outfile=FIGURES_DIR / 'margin_spread_by_year.png'):
+    """Box plot of state Adjusted Margins for each year, with the states overlaid as dots."""
+    df = df.loc[lambda d: ~d['State'].isin(exclude_states)].copy()
+    fig, ax = plt.subplots(figsize=(12, 6))
+    sns.boxplot(data=df, x='Year', y='D Adj Margin', color='#e9ecef',
+                showfliers=False, width=0.6, ax=ax)          # dots below already show outliers
+    sns.stripplot(data=df, x='Year', y='D Adj Margin', color='#264653',
+                  size=3, alpha=0.6, jitter=0.15, ax=ax)
+    ax.axhline(0, color='black', linestyle='--', linewidth=1, alpha=0.7)
+    ax.set_xlabel('Election year')
+    ax.set_ylabel('Democratic Adjusted Margin (points vs. national)')
+    ax.set_title('Spread of state Adjusted Margins by year', fontsize=14, weight='bold')
+    fig.tight_layout()
+    _save(fig, outfile)
